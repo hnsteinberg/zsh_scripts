@@ -116,7 +116,8 @@ case $cmd in
     zig_symlink_exists && rm $ZIG_SYMLINK
     ;;
   *)
-    echo "unknown command $cmd"
+    echo "Unknown command $cmd"
+    echo "Available commands: ls ls-remote install version use rmall"
     ;;
 esac
 
