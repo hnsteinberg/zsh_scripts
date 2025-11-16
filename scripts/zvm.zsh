@@ -76,16 +76,17 @@ function parse_package_entry() {
 }
 
 function get_remote_versions() {
-  curl -s https://ziglang.org/download/index.json | jq '
+  OS_ENTRY=$(parse_package_entry)
+  curl -s https://ziglang.org/download/index.json | jq "
     to_entries
     | map (
-        select(.value["x86_64-linux"] != null)
+        select(.value[\"${OS_ENTRY}\"] != null)
         | {
             version: .key,
-            link: .value."x86_64-linux".tarball
+            link: .value.\"${OS_ENTRY}\".tarball
         }
     )
-  '
+  "
 }
 
 case $cmd in
