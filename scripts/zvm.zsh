@@ -1,4 +1,4 @@
-#!/usr/bin/zsh
+#!/usr/bin/env zsh
 setopt null_glob
 
 cmd="$1"
@@ -45,17 +45,48 @@ function lookup_zig_dirs() {
   done
 }
 
+function parse_package_entry() {
+  OS=""
+  ARCHITECTURE=""
+  case $OSTYPE in
+    darwin*)
+      OS='macos'
+      ;;
+    linux*)
+      OS='linux'
+      ;;
+    *)
+      echo "error parsing os"
+      return 1
+      ;;
+  esac
+  case $(uname -p) in
+    arm)
+      ARCHITECTURE="aarch64"
+      ;;
+    x86_64)
+      ARCHITECTURE="x86_64"
+      ;;
+    *)
+      echo "i dont know this architecture"
+      return 1
+      ;;
+  esac
+  echo "${ARCHITECTURE}-${OS}"
+}
+
 function get_remote_versions() {
-  curl -s https://ziglang.org/download/index.json | jq '
+  OS_ENTRY=$(parse_package_entry)
+  curl -s https://ziglang.org/download/index.json | jq "
     to_entries
     | map (
-        select(.value["x86_64-linux"] != null)
+        select(.value[\"${OS_ENTRY}\"] != null)
         | {
             version: .key,
-            link: .value."x86_64-linux".tarball
+            link: .value.\"${OS_ENTRY}\".tarball
         }
     )
-  '
+  "
 }
 
 case $cmd in
@@ -85,7 +116,8 @@ case $cmd in
     zig_symlink_exists && rm $ZIG_SYMLINK
     ;;
   *)
-    echo "unknown command $cmd"
+    echo "Unknown command $cmd"
+    echo "Available commands: ls ls-remote install version use rmall"
     ;;
 esac
 

@@ -1,4 +1,4 @@
-#!/usr/bin/zsh
+#!/usr/bin/env zsh
 
 DEPS=("curl" "jq")
 INSTALL_DIR="$HOME/.local/bin/"
